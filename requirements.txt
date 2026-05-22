@@ -1,0 +1,98 @@
+# Price Architecture Spec
+
+## Goal
+
+Support price architecture analysis across multiple retailers, divisions, banners, years, and MPGs from uploaded POS files.
+
+## POS Uploads
+
+The app supports uploading multiple POS workbooks at once. Each workbook must include the current POS columns:
+
+- `Week #`
+- `Month`
+- `Customer`
+- `Format`
+- `Banner`
+- `TPM_PACKSIZE_DESC`
+- `TPM_BRAND_DESC`
+- `Dollars 2026`
+- `Units 2026`
+- `Dollars 2025`
+- `Units 2025`
+
+## Hierarchy
+
+The POS hierarchy is:
+
+```text
+Retailer -> Division -> Banner -> MPG
+```
+
+Source mapping:
+
+- retailer = `Customer`
+- division = `Format`
+- banner = `Banner`
+- MPG = `TPM_PACKSIZE_DESC`
+
+Examples:
+
+- retailer: `Loblaws`
+- divisions: `Market`, `Discount`, `Emerging`
+- Market banners: `RCSS`, `Dominion`, `Loblaw`, `Zehrs`, etc.
+- Discount banners: `No Frills`, `Maxi`, etc.
+
+## Drill-Down Behavior
+
+The Price Architecture tab has four hierarchy controls:
+
+- retailers
+- divisions
+- banners
+- MPGs
+- fiscal week range
+
+Retailer, division, banner, and MPG are multi-select filters. Leaving retailer, division, or banner blank means include all values at that level. The MPG selector defaults to the top MPGs only on first load; after that, it preserves selected MPGs when retailer, division, or banner filters change and only removes MPGs that are no longer available in the selected scope. Clearing it includes all MPGs in the current retailer/division/banner scope.
+
+The fiscal week range is a continuous FY25-to-FY26 selector, such as `FY25 WK05` through `FY26 WK10`. It controls the scorecard, drill summary, and average price trend.
+
+Examples:
+
+- `Retailers = Loblaws`, `Divisions = blank`, `Banners = blank`: shows total Loblaws price architecture across all divisions and banners.
+- `Retailers = blank`, `Divisions = Market`, `Banners = blank`: shows all Market-format data across every uploaded retailer.
+- `Retailers = Loblaws`, `Divisions = Market`, `Banners = blank`: shows all Loblaws Market banners.
+- `Retailers = Loblaws`, `Divisions = Market`, `Banners = RCSS + Atlantic Superstore`: combines both selected banners into one sales, units, and average price view.
+- `Banners = No Frills`, `MPGs = SS KCOMP 4/30CT`: shows only No Frills results for that MPG.
+
+## Metrics
+
+The tab shows:
+
+- selected-period POS sales
+- selected-period POS units
+- average price
+- MPG count
+- banner count
+- drill summary at the next meaningful hierarchy level
+- combined weekly average price and unit trend for the selected scope
+- weekly POS data viewer with 2025 and 2026 side-by-side
+
+## Time Handling
+
+Price Architecture no longer depends on the sidebar POS year. It uses both 2025 and 2026 POS fields and lets the user select a continuous fiscal week range.
+
+## POS Weekly Viewer
+
+The weekly viewer is grouped by week only, so selected MPGs and banners are combined into one weekly result. It shows:
+
+- week
+- month
+- 2025 units, sales, and average price
+- 2026 units, sales, and average price
+- price change
+- unit growth
+- dollar growth
+
+The viewer always starts from all weeks for the selected retailers, divisions, banners, and MPGs. It does not change when the fiscal week range is adjusted. The 2025 and 2026 tables are shown side by side with aligned weeks and a total row.
+
+The viewer includes a single average price range slider that filters both tables to weeks where either the 2025 or 2026 average price falls inside the selected range.

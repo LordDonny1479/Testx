@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+
+MPG_PATTERN = re.compile(r"^(?P<family>.+?)\s+(?P<case_pack>\d+)\/(?P<size>[A-Z0-9.]+)$")
+
+
+@dataclass(frozen=True)
+class ParsedMpg:
+    mpg_code: str
+    product_family: str | None
+    case_pack: int | None
+    consumer_size_text: str | None
+
+
+def normalize_mpg(value: object) -> str:
+    return str(value or "").strip().upper()
+
+
+def parse_mpg(value: object) -> ParsedMpg:
+    mpg_code = normalize_mpg(value)
+    match = MPG_PATTERN.match(mpg_code)
+    if not match:
+        return ParsedMpg(
+            mpg_code=mpg_code,
+            product_family=mpg_code or None,
+            case_pack=None,
+            consumer_size_text=None,
+        )
+
+    return ParsedMpg(
+        mpg_code=mpg_code,
+        product_family=match.group("family"),
+        case_pack=int(match.group("case_pack")),
+        consumer_size_text=match.group("size"),
+    )
+
